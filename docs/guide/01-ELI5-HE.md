@@ -119,6 +119,11 @@ awaiting_internal_decision → awaiting_clearances → awaiting_provider_reply
 ## 9. Langfuse והשופטים
 
 - כל תור → span בשם `novaops-turn` עם הקלט, התשובה וה"מסלול" (אילו כלים, מה חזר).
+- **איך מתעדים — שיטה אחת** (ADR 0012):
+  - **`@observe`** — "מדבקה" על פונקציה בקוד שלנו: התור, החידוש אחרי אישור, Vendor, Renewal. כל קריאה ישירה ל־Bedrock נרשמת כ־**generation** עם ה־prompt, התשובה ומספר ה־tokens.
+  - **`CallbackHandler`** — רק לגרף של LangGraph, כי רק הוא רואה מה קורה בפנים (כל צומת, כל קריאה למודל, כל כלי). ה־spans שלו נכנסים אוטומטית מתחת ל־`@observe`.
+  - **`propagate_attributes`** — לא פותח span; רק קובע session = שיחה ו־user = עובד.
+  - בדיקה אוטומטית (`tests/test_tracing.py`) מוודאת שהמבנה נכון ושאין span שנפתח ידנית.
 - **ציונים שלנו (קוד)**: `golden_pass`, `expected_pass`.
 - **3 שופטי LLM** (רצים בשרת Langfuse): `faithfulness` (מבוסס ראיות?), `citation_quality` (הציטוט באמת תומך?), `no_overclaim` (לא טען שעשה משהו שלא עשה?).
 
@@ -126,9 +131,10 @@ awaiting_internal_decision → awaiting_clearances → awaiting_provider_reply
 
 ## 10. איפה אנחנו עומדים
 
-- ✅ Maya, Webex, Vendor, Renewal, אריזה, Langfuse, שופטים, 141 בדיקות עוברות.
-- 🔄 מדידות על golden (ממוצע של 3 ריצות, כי Nova משתנה ±2 תורות בכל ריצה) → תיקון #30.
-- ⏭️ ריצה סופית → מילוי `SUBMISSION.md` → GitHub אישי → המרצה כ־Member.
+- ✅ Maya, Webex, Vendor, Renewal, Langfuse (`@observe` + callback לגרף), שופטים, 155 בדיקות עוברות.
+- ✅ מדידות על golden: ממוצע 24.3 → 26.7 מתוך 29 (המקסימום 28). ריצה סופית: 32/33 (הכישלון היחיד = הסטייה המתועדת).
+- ✅ `SUBMISSION.md` מלא, הקוד ב־GitHub האישי: `github.com/ronmiz/novaops-brain` (public).
+- ⏭️ המרצה כ־Member ב־Langfuse · Docker אחרי אישור IT.
 
 ---
 

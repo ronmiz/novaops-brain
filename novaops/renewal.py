@@ -29,6 +29,7 @@ from datetime import date, timedelta
 from email import policy as email_policy
 
 from jsonschema import Draft202012Validator, FormatChecker
+from langfuse import observe
 
 from . import config, db, llm
 
@@ -198,6 +199,7 @@ def _facts(case: dict) -> dict:
 
 # --- 2. the scheduled run ---------------------------------------------------------------------
 
+@observe(name="renewal.scheduled_run", as_type="chain")
 def scheduled_run(as_of: str, recommender=recommend_with_model, notifier: NotificationAdapter | None = None) -> dict:
     """The clock's entry point. Safe to call any number of times for the same date."""
     ensure_tables()
@@ -253,6 +255,7 @@ def _open_webex_run(as_of: str, facts: dict, rec: dict, notifier: NotificationAd
 
 # --- 3. internal events -> preconditions -> provider email --------------------------------------
 
+@observe(name="renewal.ingest_event", as_type="chain")
 def ingest_event(event: dict, provider: ProviderEmailAdapter | None = None) -> dict:
     """Idempotent by event_id. Records the event, applies its business effect, then re-checks the
     three preconditions (§7.2) and only then contacts the supplier."""
@@ -389,6 +392,7 @@ def match(decision: dict, run: dict, headers: dict) -> str | None:
     return None
 
 
+@observe(name="renewal.ingest_provider_reply", as_type="chain")
 def ingest_provider_reply(raw_eml: str, received_at: str, extractor=extract_with_model) -> dict:
     """Idempotent by Message-ID. A complete matching confirmation becomes a FUTURE agreement — the
     subscription is not touched (FR-10). Anything else goes to a human with no write (AC-08)."""

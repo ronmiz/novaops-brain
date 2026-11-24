@@ -12,7 +12,7 @@ pauses and resumes stays one trace) and works from a fresh process: the pause is
 import argparse
 import asyncio
 
-from langfuse import get_client
+from langfuse import get_client, observe
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
 
@@ -35,6 +35,17 @@ def subject_of(approval_row: dict) -> tuple[str, str]:
     return row["employee_id"], row["system_name"]
 
 
+@observe(name="approval-resume", as_type="agent", capture_input=False, capture_output=False)
+async def _resume(app, cfg: dict, approval_id: str, approver_id: str, thread: str):
+    """The resumed run as one span inside the paused turn's trace (ADR 0012)."""
+    langfuse.update_current_span(input={"approval_id": approval_id, "by": approver_id})
+    await app.ainvoke(Command(resume={"approval_id": approval_id}), cfg)
+    d = approval.build_decision((await app.aget_state(cfg)).values)
+    langfuse.update_current_span(output=decision_answer(d), metadata={
+        "status": d.status, "decision": d.decision, "approval_id": approval_id, "thread_id": thread})
+    return d
+
+
 async def decide(approval_id: str, approver_id: str, approved: bool, reason: str) -> dict:
     row = db.record_approval(approval_id, approver_id, approved, reason)
     thread = approval.thread_for(*subject_of(row))
@@ -45,13 +56,9 @@ async def decide(approval_id: str, approver_id: str, approved: bool, reason: str
         if not paused.next:
             return {"recorded": row, "resumed": False, "note": f"no paused workflow on {thread}"}
         trace_id = paused.values.get("trace_id")
-        with langfuse.start_as_current_observation(
-                trace_context={"trace_id": trace_id} if trace_id else None, as_type="agent",
-                name=f"approval-resume · {approval_id}", input={"approval_id": approval_id, "by": approver_id}) as span:
-            await app.ainvoke(Command(resume={"approval_id": approval_id}), cfg)
-            d = approval.build_decision((await app.aget_state(cfg)).values)
-            span.update(output=decision_answer(d), metadata={"status": d.status, "decision": d.decision,
-                                                             "approval_id": approval_id, "thread_id": thread})
+        # langfuse_trace_id: the resume joins the trace of the turn that paused (spec 13).
+        d = await _resume(app, cfg, approval_id, approver_id, thread,
+                          **({"langfuse_trace_id": trace_id} if trace_id else {}))
     langfuse.flush()
     url = f"{langfuse.get_trace_url(trace_id=trace_id)}" if trace_id else None
     return {"recorded": row, "resumed": True, "access_decision": d.model_dump(), "answer": decision_answer(d),

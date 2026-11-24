@@ -89,7 +89,7 @@ only_theirs (לטקסט מודבק) → attach_sources → citation_report → d
 
 - מייצר `thread_id` (אם אין) ו־`request_id`.
 - `propagate_attributes(session_id=thread_id, user_id=caller_id)` → כל השיחה נראית כ־session אחד ב־Langfuse.
-- `start_as_current_observation(as_type="agent", name="novaops-turn")` → **זה ה־span שהשופטים קוראים.**
+- `@observe(name="novaops-turn", as_type="agent")` על `_traced_turn` → **זה ה־span שהשופטים קוראים.** הקלט והפלט נקבעים ב־`update_current_span` (ADR 0012).
 - `try/except` — כישלון מוחזר כ־`status="failed"` בכנות, לא מוסתר.
 - `langfuse.flush()` בסוף — תהליך קצר חייב לשלוח לפני שהוא מת.
 
@@ -256,6 +256,8 @@ CLI: `python -m novaops.renewal schedule|event|reply|status`.
 | `evals/golden_replay.py` | מריץ session מ־GOLDEN-DATASETS על DB טרי, בודק required/forbidden facts, ציטוטים, constraint carry, no_write → score `golden_pass` |
 | `evals/run_submission.py` | מריץ את EVALUATION-INPUTS (33 traces עם `--optional`), score `expected_pass`, ממלא `SUBMISSION.md` |
 | `evals/register_judges.py` | רושם 3 שופטים ב־Langfuse על span `novaops-turn` מסוג AGENT |
+| `@observe` (ADR 0012) | הדרך היחידה בקוד שלנו לפתוח span: התור, חידוש אחרי אישור, Vendor, Renewal; כל `llm.converse` בתוך trace = generation עם tokens |
+| `CallbackHandler` | רק לגרף של LangGraph — מתעד כל צומת, קריאת מודל וכלי, ומקונן מתחת ל־`@observe` |
 | `scripts/show_scores.py` | מציג את כל הציונים לכל תור (v3 API) |
 | `scripts/show_trace.py` | מציג trace (v2 observations API — ה־legacy סגור, #21) |
 

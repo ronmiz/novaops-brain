@@ -121,5 +121,12 @@ blank if you did not run it.
   on the final run are in `runs/m10-final-e-scores.txt`. Where a judge reason was right, it led to
   a fix (#39). Where it was wrong (e.g. M-S-01 t7 says record E001 is absent although turn 1
   returned it), we left it.
+- **How tracing is built (ADR 0012):** our own code opens spans only with `@observe` — the turn
+  root `novaops-turn` (the span the judges read), the approval resume (it joins the paused turn's
+  trace through `langfuse_trace_id`), Vendor and Renewal. Every direct Bedrock Converse call inside
+  a trace is a `bedrock-converse` **generation** with prompt, output and token usage. The LangChain
+  `CallbackHandler` is used only for the LangGraph graph (nodes, chat-model calls, MCP tools) and
+  nests under the `@observe` root. `tests/test_tracing.py` checks the span tree. Known gap: the
+  reranker inside the MCP server is not traced (no trace context crosses the MCP boundary).
 - **Packaging:** built and unit-tested, but the containers have not been run on the build machine
   (company laptop; Docker Desktop is waiting for IT approval).

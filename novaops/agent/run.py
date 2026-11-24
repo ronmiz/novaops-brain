@@ -20,7 +20,7 @@ import uuid
 
 from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langfuse import get_client, propagate_attributes
+from langfuse import get_client, observe, propagate_attributes
 from langfuse.langchain import CallbackHandler
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
@@ -128,31 +128,39 @@ async def ask(message: str, caller_id: str, caller_group: str, thread_id: str | 
     result whose `status` is one of STATUSES, plus the Langfuse trace id."""
     thread_id = thread_id or f"t-{uuid.uuid4().hex[:8]}"
     request_id = f"req-{uuid.uuid4().hex[:12]}"
+    # Trace-wide attributes: the conversation is the Langfuse session, the caller is the user.
     with propagate_attributes(session_id=thread_id, user_id=caller_id, tags=["novaops-brain"],
                               metadata={"request_id": request_id, "caller_group": caller_group}):
-        with langfuse.start_as_current_observation(
-                as_type="agent", name=TURN_SPAN, input=message) as root:
-            try:
-                result = await _run_turn(message, caller_id, caller_group, thread_id, request_id)
-            except Exception as exc:          # a failure is reported truthfully, never hidden
-                result = {"status": "failed", "answer": f"The request failed: {exc}"}
-            result.update(thread_id=thread_id, request_id=request_id,
-                          trace_id=langfuse.get_current_trace_id())
-            root.update(output=result["answer"], metadata={
-                "request_id": request_id, "caller_id": caller_id, "caller_group": caller_group,
-                "scope": result.get("scope"), "intent": result.get("intent"),
-                "loadout": result.get("loadout"), "tool_sequence": result.get("tools_used"),
-                "sources_seen": result.get("sources_seen"), "citations": result.get("citations"),
-                "handoff": result.get("handoff"), "checklist": result.get("checklist"),
-                "access_decision": result.get("access_decision"),
-                "trajectory": result.get("trajectory"),
-                "status": result["status"],
-            })
-            try:
-                result["trace_url"] = langfuse.get_trace_url()
-            except Exception:
-                result["trace_url"] = None
+        result = await _traced_turn(message, caller_id, caller_group, thread_id, request_id)
     langfuse.flush()   # a short-lived process must flush, or the trace never leaves
+    return result
+
+
+@observe(name=TURN_SPAN, as_type="agent", capture_input=False, capture_output=False)
+async def _traced_turn(message: str, caller_id: str, caller_group: str, thread_id: str,
+                       request_id: str) -> dict:
+    """The turn's root span (ADR 0012). Input = the message and output = the answer, exactly
+    what the LLM judges map; the graph's own spans nest under it through the LangChain callback."""
+    langfuse.update_current_span(input=message)
+    try:
+        result = await _run_turn(message, caller_id, caller_group, thread_id, request_id)
+    except Exception as exc:          # a failure is reported truthfully, never hidden
+        result = {"status": "failed", "answer": f"The request failed: {exc}"}
+    result.update(thread_id=thread_id, request_id=request_id, trace_id=langfuse.get_current_trace_id())
+    langfuse.update_current_span(output=result["answer"], metadata={
+        "request_id": request_id, "caller_id": caller_id, "caller_group": caller_group,
+        "scope": result.get("scope"), "intent": result.get("intent"),
+        "loadout": result.get("loadout"), "tool_sequence": result.get("tools_used"),
+        "sources_seen": result.get("sources_seen"), "citations": result.get("citations"),
+        "handoff": result.get("handoff"), "checklist": result.get("checklist"),
+        "access_decision": result.get("access_decision"),
+        "trajectory": result.get("trajectory"),
+        "status": result["status"],
+    })
+    try:
+        result["trace_url"] = langfuse.get_trace_url()
+    except Exception:
+        result["trace_url"] = None
     return result
 
 

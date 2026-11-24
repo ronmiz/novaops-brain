@@ -30,6 +30,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).parent))
 
 from novaops import config, db  # noqa: E402
+from langfuse import observe  # noqa: E402
+
 from novaops.agent.run import ask, langfuse  # noqa: E402
 import golden_replay  # noqa: E402  (same directory: the same checks the golden replay uses)
 
@@ -110,19 +112,25 @@ def fill_submission(rows: list[dict]) -> None:
     SUBMISSION.write_text(text, encoding="utf-8")
 
 
+@observe(name="vendor-run", as_type="chain", capture_input=False, capture_output=False)
+def vendor_case(case: dict) -> tuple[dict, str, str]:
+    """One vendor input as one trace; vendor.extract nests its own span and generation."""
+    from novaops import vendor
+    langfuse.update_current_span(input={"source": case["source_name"]})
+    try:
+        result, status = vendor.extract(case["document"], case["source_name"]), "completed"
+    except Exception as exc:                                   # invalid output = truthful failure
+        result, status = {"error": str(exc)}, "failed"
+    langfuse.update_current_span(output=result, metadata={
+        "status": status, "source_id": case["source_name"],
+        "missing_required_fields": result.get("missing_required_fields")})
+    return result, status, langfuse.get_current_trace_id()
+
+
 def run_vendor(item: dict) -> list[dict]:
     """Workflow 3 never touches the agent: one traced call of novaops.vendor.extract."""
-    from novaops import vendor
     case = item["vendor"]
-    with langfuse.start_as_current_observation(as_type="chain", name="vendor-extraction",
-                                               input={"source": case["source_name"]}) as span:
-        try:
-            result, status = vendor.extract(case["document"], case["source_name"]), "completed"
-        except Exception as exc:                                   # invalid output = truthful failure
-            result, status = {"error": str(exc)}, "failed"
-        span.update(output=result, metadata={"status": status, "source_id": case["source_name"],
-                                             "missing_required_fields": result.get("missing_required_fields")})
-        trace_id = langfuse.get_current_trace_id()
+    result, status, trace_id = vendor_case(case)
     want = EXPECTED["inputs"][item["id"]]["missing_required_fields"]
     got = result.get("missing_required_fields")
     failed = {} if got == want else {"missing_required_fields": {"expected": want, "got": got}}
@@ -134,34 +142,34 @@ def run_vendor(item: dict) -> list[dict]:
              "failed": failed, "answer": json.dumps(result, ensure_ascii=False)}]
 
 
+@observe(name="renewal-run", as_type="chain", capture_input=False, capture_output=False)
+def renewal_case(case: dict) -> tuple:
+    """One renewal fixture as one trace; each entry point of novaops.renewal is its own span."""
+    from novaops import renewal
+    langfuse.update_current_span(input={"fixture_id": case["fixture_id"]})
+    renewal.scheduled_run(case["trigger"])
+    for event in case["events"]:
+        renewal.ingest_event(event)
+    replied = renewal.ingest_provider_reply(case["provider_reply"], "2026-07-03")
+    renewal.scheduled_run(case["effective"])
+    run = renewal.run_state()
+    sub = db._rows("SELECT seat_limit, active_seats, annual_cost FROM software_subscriptions WHERE subscription_id='SUB001'")[0]
+    notified = [r["recipient"] for r in db._rows("SELECT recipient FROM renewal_outbox WHERE kind='capacity_changed'")]
+    status = run["status"] if run else "failed"
+    langfuse.update_current_span(
+        output={"run": run, "reply_outcome": replied["outcome"], "reason": replied.get("reason"),
+                "subscription": sub, "notified": notified},
+        metadata={"status": status, "stage": run and run["stage"], "fixture_id": case["fixture_id"]})
+    return run, sub, notified, status, langfuse.get_current_trace_id()
+
+
 def run_renewal(item: dict) -> list[dict]:
     """Workflow 4 end to end as ONE trace (spec 13: a run that pauses and resumes stays one trace):
     schedule 07-01 -> three internal events -> one provider reply -> schedule on the effective date.
     Every step is a separate call over persisted state, exactly as separate processes would make it."""
-    from novaops import renewal
     case = item["renewal"]
     db.reseed()
-    with langfuse.start_as_current_observation(as_type="chain", name="renewal-run",
-                                               input={"fixture_id": case["fixture_id"]}) as root:
-        def step(name, fn, **kw):
-            with langfuse.start_as_current_observation(as_type="span", name=name, input=kw or None) as span:
-                out = fn()
-                span.update(output=out)
-                return out
-        step("schedule", lambda: renewal.scheduled_run(case["trigger"])["run"], as_of=case["trigger"])
-        for event in case["events"]:
-            step(f"event:{event['event_type']}", lambda e=event: renewal.ingest_event(e)["run"], event_id=event["event_id"])
-        replied = step("provider_reply", lambda: renewal.ingest_provider_reply(case["provider_reply"], "2026-07-03"),
-                       fixture_id=case["fixture_id"])
-        step("schedule", lambda: renewal.scheduled_run(case["effective"])["run"], as_of=case["effective"])
-        run = renewal.run_state()
-        sub = db._rows("SELECT seat_limit, active_seats, annual_cost FROM software_subscriptions WHERE subscription_id='SUB001'")[0]
-        notified = [r["recipient"] for r in db._rows("SELECT recipient FROM renewal_outbox WHERE kind='capacity_changed'")]
-        status = run["status"] if run else "failed"
-        root.update(output={"run": run, "reply_outcome": replied["outcome"], "reason": replied.get("reason"),
-                            "subscription": sub, "notified": notified},
-                    metadata={"status": status, "stage": run and run["stage"], "fixture_id": case["fixture_id"]})
-        trace_id = langfuse.get_current_trace_id()
+    run, sub, notified, status, trace_id = renewal_case(case)
     want = EXPECTED["inputs"][item["id"]]
     got = {"stage": run and run["stage"], "seat_limit": sub["seat_limit"], "notified": notified}
     failed = {k: {"expected": want[k], "got": got[k]} for k in ("stage", "seat_limit", "notified") if got[k] != want[k]}

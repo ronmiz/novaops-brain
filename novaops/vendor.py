@@ -19,6 +19,7 @@ from datetime import datetime
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
+from langfuse import get_client, observe
 
 from . import config, llm
 
@@ -141,10 +142,16 @@ def source_type_of(name: str) -> str:
     return next((t for key, t in SOURCE_TYPES.items() if key in name.lower()), "formal_document")
 
 
+@observe(name="vendor-extraction", as_type="chain", capture_input=False)
 def extract(document: str, source_id: str, source_type: str | None = None) -> dict:
-    """One model call per source, then code. Raises ValueError if the result is invalid."""
+    """One model call per source, then code. Raises ValueError if the result is invalid.
+    Traced from every entry point (CLI, API, submission runner); an invalid result is recorded
+    on the span as an error, never hidden (ADR 0012)."""
+    get_client().update_current_span(input={"source_id": source_id, "document_chars": len(document)})
     raw = llm.converse(f"Document ({source_id}):\n\n{document}", system=SYSTEM, tool=TOOL, max_tokens=1500)
-    return build_result(raw, source_id, source_type or source_type_of(source_id))
+    result = build_result(raw, source_id, source_type or source_type_of(source_id))
+    get_client().update_current_span(metadata={"missing_required_fields": result["missing_required_fields"]})
+    return result
 
 
 def main(paths: list[str]) -> None:

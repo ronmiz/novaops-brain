@@ -50,6 +50,7 @@ streamable HTTP) as the tool boundary · Langfuse for tracing (Milestone 5).
 | Invented citations are detected | `contracts.citation_report` |
 | Golden sessions replayed and scored on the binding fields + our own checks | [`evals/golden_replay.py`](evals/golden_replay.py) |
 | Every node / Bedrock call / MCP call is a Langfuse span (callback bound to the graph) | `graph.build_graph` (last line) |
+| One way to open a span in our code: `@observe` (turn root, approval resume, Vendor, Renewal); every direct `llm.converse` call inside a trace is a `generation` with token usage | `run._traced_turn`, `approve._resume`, `vendor.extract`, `renewal.*`, `llm._traced_converse`, ADR 0012, [`tests/test_tracing.py`](tests/test_tracing.py) |
 | Trace metadata: request_id, caller id+group, scope, intent, loadout, tool sequence, terminal `status`; session = thread | `run.ask` |
 | A failure ends as `status: failed` with the reason, never as a fluent answer | `run.ask` |
 | Clock pinned to the dataset day (2026-07-01) | `config.TODAY` |
