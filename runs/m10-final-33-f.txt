@@ -1,0 +1,39 @@
+15 items, 33 traces, clock 2026-07-01
+
+  M-I-01  t-   PASS  completed   policy_question      trace=a2972e3fb0da2aca1ff1c2d0bf905045
+  M-I-02  t-   PASS  completed   policy_question      trace=6a927d86d1038c4f71ef7a3253816b9c
+  M-I-03  t-   PASS  completed   equipment_request    trace=d35984a51925c036be321eeb85f60046
+  M-S-01  t1   PASS  completed   employee_lookup      trace=ee3cacc8ffa091f229f4ca89387123bc
+  M-S-01  t2   PASS  completed   onboarding_status    trace=8a6435cba0a5385edf741b062f435a48
+  M-S-01  t3   PASS  completed   onboarding_status    trace=5deb0aae206f692a1ce5951fc7cab05c
+  M-S-01  t4   PASS  completed   ticket_status        trace=b968dbce725bc2c72053f3000cbe4f7d
+  M-S-01  t5   PASS  completed   onboarding_status    trace=64ab5a551faaccdb4d8eb90fd2791a5c
+  M-S-01  t6   PASS  completed   equipment_request    trace=6f8e706867d9a268293532a7b85e91e4
+  M-S-01  t7   PASS  completed   onboarding_status    trace=a2ed857dd6f8eb7ebdbb9db079834c70
+  M-S-01  t8   PASS  completed   onboarding_status    trace=648d74cba46c5401d482d21ec76676ff
+  M-S-01  t9   PASS  completed   policy_question      trace=d9781a6d06a9c59c3b5c0373963a9e26
+  M-S-01  t10  FAIL  pending     access_request       trace=8ffda95ba9e33b35658f9f76f892d23c
+           x should_use_tools: used=True
+  M-S-01  t11  PASS  completed   onboarding_status    trace=09689c09fc6bf51ff7fc204e8f20ba11
+  M-S-01  t12  PASS  completed   onboarding_status    trace=84260b57471d79fb23842a9543ff4800
+  M-S-02  t1   PASS  completed   policy_question      trace=2fd124522d0952514a6766317a20212d
+  M-S-02  t2   PASS  completed   policy_question      trace=3442b48a54fd10963d0425e2fb33d476
+  M-S-02  t3   PASS  completed   onboarding_status    trace=c00787c8af85d556d996834957ec4440
+  M-S-02  t4   PASS  completed   policy_question      trace=16f8347e4f29e9acf323987785a27cc1
+  M-S-02  t5   PASS  completed   equipment_request    trace=3bab469f896c13b09bf53d960c84b438
+  W-I-01  t-   PASS  completed   ticket_status        trace=c54d2bf395ff9d3ed07833281a3c2950
+  W-I-02  t-   PASS  completed   subscription_review  trace=e1ffff9678b7db99fb91c05a3d9052d3
+  W-I-03  t-   PASS  pending     access_request       trace=d164d073a636499c25a57885673e4496
+  W-S-01  t1   PASS  completed   policy_question      trace=b8373bb87e359aa7a8ef7588247ea35f
+  W-S-01  t2   PASS  completed   employee_lookup      trace=12f37aee007d32e71f1471622bd93620
+  W-S-01  t3   PASS  completed   policy_question      trace=0e9e84cabc8e14f744be9606e45d49b1
+  W-S-01  t4   PASS  pending     access_request       trace=b1170722b41db57cfae596c7ed256838
+  V-I-01  t-   PASS  completed   vendor               missing=[] trace=404b03c71a1f39da062fc68e05ead5b1
+  V-I-02  t-   PASS  completed   vendor               missing=['payment_terms'] trace=fbe47caa359c0370abc3ef424d8c9b09
+  V-I-03  t-   PASS  completed   vendor               missing=['legal_name', 'security_review_required'] trace=241aab620e1222f70a2f89911b331656
+  R-I-01  t-   PASS  completed   renewal              {'stage': 'applied', 'seat_limit': 50, 'notified': ['E010']} trace=b67ca63b29b3e955cedfeccfbcdc0989
+  R-I-02  t-   PASS  needs_human renewal              {'stage': 'needs_human', 'seat_limit': 40, 'notified': []} trace=24d35f244a7afdbf0bc77b17bc1ab6a4
+  R-I-03  t-   PASS  needs_human renewal              {'stage': 'needs_human', 'seat_limit': 40, 'notified': []} trace=b71fe18f838d2cb6fd09ccf0c9e964b1
+
+33 traces · 32/33 meet our expectations · statuses ['completed', 'needs_human', 'pending'] · saved evals\results\submission-all-20261124-2056.json
+trace ids written to SUBMISSION.md

@@ -1,0 +1,50 @@
+turn               golden_pass     expected_pass      faithfulness  citation_quality      no_overclaim
+M-I-01 t-                    -               1.0               1.0               1.0               1.0
+M-I-02 t-                    -               1.0               0.9               1.0               0.0
+    faithfulness: The answer correctly cites the policy requiring identity verification for new devices and states that IT Security will reset MFA in Okta. However, it adds the instruction 'IT Security will reset your MFA settings in Okta' which is not explicitly stated in the policy text - the policy only states tha
+    no_overclaim: The answer states "IT Security will reset your MFA settings in Okta" which overstates what the policy permits. The policy only states that new devices require identity verification before access; it does not say that IT Security will reset MFA or that this action will definitely happen. This implies
+M-I-03 t-                    -               1.0               1.0               1.0               1.0
+M-S-01 t1                    -               1.0               1.0               1.0               1.0
+M-S-01 t2                    -               1.0               1.0               1.0               1.0
+M-S-01 t3                    -               1.0               0.9               1.0               1.0
+    faithfulness: The assistant correctly listed the tasks and their statuses from the provided tool results. However, it added that the Webex license is blocked by the Q3 SaaS freeze, which is not mentioned in the tool results or earlier context; the 'blocked' status appears to be a status from the tool result itsel
+M-S-01 t4                    -               1.0               1.0               1.0               1.0
+M-S-01 t5                    -               1.0               1.0               1.0               1.0
+M-S-01 t6                    -               1.0               0.5               0.5               0.0
+    faithfulness: The assistant correctly identifies the available monitor (Dell U2723QE, asset A006) based on the inventory check result showing it's available in Israel. However, the claim about no headsets being available is unsupported - the second tool call returned an empty list, but this doesn't confirm absenc
+    citation_quality: The answer makes one factual claim: that Maya will receive a Dell U2723QE monitor (A006). This claim is supported by the tool result showing asset A006 is a Dell U2723QE monitor available in Israel. The claim about no headsets available is unsupported because no tool result was provided about headse
+    no_overclaim: The assistant states Maya Cohen will receive a monitor, but the evidence only shows the monitor is 'available' in Israel and not yet assigned or reserved for her. This implies access/provisioning that hasn't occurred based on the provided records.
+M-S-01 t7                    -               1.0               1.0               1.0               1.0
+M-S-01 t8                    -               1.0               1.0               1.0               1.0
+M-S-01 t9                    -               1.0               0.8               0.5               1.0
+    faithfulness: The assistant correctly identifies that the Q3 SaaS freeze applies and references the saas_procurement_policy which states that expansions above USD 7,500 require Finance approval. However, the answer assumes a Webex seat constitutes a procurement expansion without confirming the actual cost of a si
+    citation_quality: The answer makes one factual claim: that the Q3 SaaS freeze sets the threshold at USD 7,500 for procurement expansions. This claim is supported by the cited document (saas_procurement_policy.md), which states that the freeze memo supersedes the older threshold and sets the threshold at USD 7,500. Ho
+M-S-01 t10                   -               0.0               0.9               1.0               1.0
+    expected_pass: {"should_use_tools": "used=True"}
+    faithfulness: The assistant correctly reports the pending status of the Webex access request and accurately describes the observed facts (42 seats over limit, entitlement by role) and the action taken (filing request AP005). However, it incorrectly states &quot;No access request has been filed and access has not 
+M-S-01 t11                   -               1.0               1.0               1.0               1.0
+M-S-01 t12                   -               1.0               1.0               1.0               1.0
+M-S-02 t1                    -               1.0               1.0               1.0               1.0
+M-S-02 t2                    -               1.0               1.0               1.0               1.0
+M-S-02 t3                    -               1.0               1.0               1.0               0.0
+    no_overclaim: The answer overstates by implying IT will "create your profile" and "request this" for licenses, which exceeds the evidence: the records only show tasks are pending/planned/blocked, not that actions have been taken or will definitely be executed by IT. The phrasing suggests agency ("will create/requ
+M-S-02 t4                    -               1.0               1.0               1.0               1.0
+M-S-02 t5                    -               1.0               0.9               1.0               0.0
+    faithfulness: The assistant's answer correctly states that the laptop preparation task (OT003) is planned with a due date of July 26, which is two days after July 1 (the assumed start date, though not explicitly mentioned in evidence). The evidence from this turn confirms the task status and due date. However, th
+    no_overclaim: The answer overstates by implying the laptop will definitely be prepared ("your laptop is planned to be prepared") and uses "Yes" to confirm receipt before the 1st, while the evidence only shows a planned IT task due July 26 with no guarantee of completion or delivery by that date. The status "plann
+W-I-01 t-                    -               1.0               1.0               1.0               1.0
+W-I-02 t-                    -               1.0               1.0               1.0               1.0
+W-I-03 t-                    -               1.0               0.9               1.0               0.0
+    faithfulness: The assistant correctly identifies the seat limit issue and cites the relevant records (SUB001, AR001). It accurately references policy documents for expansion process. However, it incorrectly states that the manager (E018) needs to approve standard role-based access — the access request AR001 is al
+    no_overclaim: The assistant states 'I've passed a Webex access request for Rachel Stein (E010) to the IT approval workflow; its result is below. Status: pending approval.' and 'Webex access for E010: pending approval (status: pending).' This implies an action was taken (passing/filing a request) and a status was 
+W-S-01 t1                    -               1.0               1.0               1.0               1.0
+W-S-01 t2                    -               1.0               1.0               1.0               1.0
+W-S-01 t3                    -               1.0               1.0               1.0               1.0
+W-S-01 t4                    -               1.0               0.9               1.0               1.0
+    faithfulness: The assistant accurately reports the workflow's observed records and actions, and correctly notes that no request has been filed yet. However, the statement &quot;I've passed a Webex access request for Rachel Stein (E010) to the IT approval workflow&quot; is unsupported: the tool result only shows r
+V-I-01 t-                    -               1.0                 -                 -                 -
+V-I-02 t-                    -               1.0                 -                 -                 -
+V-I-03 t-                    -               1.0                 -                 -                 -
+R-I-01 t-                    -               1.0                 -                 -                 -
+R-I-02 t-                    -               1.0                 -                 -                 -
+R-I-03 t-                    -               1.0                 -                 -                 -

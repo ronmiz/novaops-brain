@@ -134,7 +134,8 @@ awaiting_internal_decision → awaiting_clearances → awaiting_provider_reply
 - ✅ Maya, Webex, Vendor, Renewal, Langfuse (`@observe` + callback לגרף), שופטים, 155 בדיקות עוברות.
 - ✅ מדידות על golden: ממוצע 24.3 → 26.7 מתוך 29 (המקסימום 28). ריצה סופית: 32/33 (הכישלון היחיד = הסטייה המתועדת).
 - ✅ `SUBMISSION.md` מלא, הקוד ב־GitHub האישי: `github.com/ronmiz/novaops-brain` (public).
-- ⏭️ המרצה כ־Member ב־Langfuse · Docker אחרי אישור IT.
+- ✅ Docker: שלושת השירותים רצים ב־Compose — health, ready, תור אמיתי דרך הקונטיינרים, 422 לקלט שגוי, משתמש לא־root (`runs/m9-compose.txt`).
+- ⏭️ המרצה כ־Member ב־Langfuse.
 
 ---
 

@@ -1,0 +1,59 @@
+## GIT_SHA=b30a4fd
+NAME                     IMAGE                   COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+novaops-brain-api-1      novaops-brain:b30a4fd   "uvicorn novaops.api…"   api       44 seconds ago   Up 32 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+novaops-brain-mcp-1      novaops-brain:b30a4fd   "python server/serve…"   mcp       45 seconds ago   Up 44 seconds (healthy)   8000/tcp, 9880/tcp
+novaops-brain-worker-1   novaops-brain:b30a4fd   "python -m novaops.w…"   worker    45 seconds ago   Up 44 seconds             8000/tcp, 9880/tcp
+
+## GET /health
+{"status":"ok"}
+## GET /ready
+{"status":"ready","database":true,"tool_server":true}
+## POST /ask (one real agent turn through the containers)
+{"status":"completed","answer":"You cannot use a personal laptop for work except in a five-business-day IT continuity exception when your managed laptop is being repaired or replaced and you have no working device. IT must approve and log the exception before you use a personal machine, even for those five days. Otherwise, full-time employees receive a managed laptop, and personal laptops are not allowed [documents/policies/equipment_policy.md § Personal laptops].","thread_id":"t-33d3695f","request_id":"req-7ce3e1723ff0","intent":"policy_question","tools_used":["get_policy"],"access_decision":null,"trace_id":"d75d2bed64fd12f22c415f9d0cf523a1"}
+## POST /ask with bad input (expect 422, no workflow runs)
+422
+## the api process is not root
+uid=10001(novaops) gid=10001(novaops) groups=10001(novaops)
+
+## logs
+worker-1  | {"as_of": "2026-07-01", "applied": [], "run_stage": "awaiting_internal_decision", "cases": 7}
+mcp-1     |     ...<7 lines>...
+api-1     | INFO:     Started server process [1]
+api-1     | INFO:     Waiting for application startup.
+api-1     | INFO:     Application startup complete.
+mcp-1     |         await sse_stream_writer.send(event_data)
+mcp-1     |   File "/usr/local/lib/python3.13/site-packages/anyio/abc/_streams.py", line 37, in __anext__
+mcp-1     |     return await self.receive()
+mcp-1     |            ^^^^^^^^^^^^^^^^^^^^
+mcp-1     |   File "/usr/local/lib/python3.13/site-packages/anyio/streams/memory.py", line 141, in receive
+mcp-1     |     raise ClosedResourceError from None
+mcp-1     | anyio.ClosedResourceError
+mcp-1     | Created new transport with session ID: 16e32c89e7984d2fa63e9d2bfb8c32fb
+mcp-1     | INFO:     172.18.0.4:54408 - "POST /mcp HTTP/1.1" 200 OK
+mcp-1     | INFO:     172.18.0.4:54416 - "GET /mcp HTTP/1.1" 200 OK
+mcp-1     | INFO:     172.18.0.4:54414 - "POST /mcp HTTP/1.1" 202 Accepted
+mcp-1     | INFO:     172.18.0.4:54430 - "POST /mcp HTTP/1.1" 200 OK
+mcp-1     | Processing request of type CallToolRequest
+api-1     | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+mcp-1     | INFO:     172.18.0.4:54432 - "POST /mcp HTTP/1.1" 200 OK
+mcp-1     | Processing request of type ListToolsRequest
+api-1     | INFO:     127.0.0.1:34570 - "GET /health HTTP/1.1" 200 OK
+api-1     | INFO:     127.0.0.1:60210 - "GET /health HTTP/1.1" 200 OK
+mcp-1     | Terminating session: 16e32c89e7984d2fa63e9d2bfb8c32fb
+api-1     | INFO:     172.18.0.1:51296 - "GET /health HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:51306 - "GET /ready HTTP/1.1" 200 OK
+mcp-1     | INFO:     172.18.0.4:54446 - "DELETE /mcp HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:51316 - "POST /ask HTTP/1.1" 200 OK
+api-1     | INFO:     172.18.0.1:51332 - "POST /ask HTTP/1.1" 422 Unprocessable Content
+mcp-1     | Error in standalone SSE writer
+mcp-1     | Traceback (most recent call last):
+mcp-1     |   File "/usr/local/lib/python3.13/site-packages/mcp/server/streamable_http.py", line 765, in standalone_sse_writer
+mcp-1     |     async for event_message in standalone_stream_reader:
+mcp-1     |     ...<7 lines>...
+mcp-1     |         await sse_stream_writer.send(event_data)
+mcp-1     |   File "/usr/local/lib/python3.13/site-packages/anyio/abc/_streams.py", line 37, in __anext__
+mcp-1     |     return await self.receive()
+mcp-1     |            ^^^^^^^^^^^^^^^^^^^^
+mcp-1     |   File "/usr/local/lib/python3.13/site-packages/anyio/streams/memory.py", line 141, in receive
+mcp-1     |     raise ClosedResourceError from None
+mcp-1     | anyio.ClosedResourceError

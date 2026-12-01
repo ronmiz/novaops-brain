@@ -13,8 +13,8 @@ operational database and governed actions. Built milestone by milestone against
 | 5 · Observability (Langfuse) | ✅ tracing, 3 Langfuse judges, `golden_pass` / `expected_pass` scores |
 | 6 · Vendor (optional) | ✅ V-I-01/02/03 live: missing required fields 0 / 1 / 2 as specified, schema-valid |
 | 7 · Renewal (optional) | ✅ R-I-01 applied on 07-21 (seat limit 50, Rachel notified); R-I-02 conditional and R-I-03 ambiguous → needs_human, seat limit 40 |
-| 9 · Packaging (optional) | 🔶 API + worker + Dockerfile + Compose; entry-point tests pass; containers not yet run (Docker Desktop awaits IT approval on the build machine) |
-| 10 · Submission | ✅ final run `runs/m10-final-33-e.txt`: **32/33** against our expectations (the miss is the documented deviation); judges in `runs/m10-final-e-scores.txt`; trace index in [`SUBMISSION.md`](SUBMISSION.md) |
+| 9 · Packaging (optional) | ✅ API + worker + Dockerfile + Compose; run with Docker Compose: health, readiness, a real `/ask` turn, 422 on bad input, non-root (`runs/m9-compose.txt`) |
+| 10 · Submission | ✅ final run `runs/m10-final-33-f.txt`: **32/33** against our expectations (the miss is the documented deviation); judges in `runs/m10-final-f-scores.txt`; trace index in [`SUBMISSION.md`](SUBMISSION.md) |
 
 ## Stack
 
@@ -72,7 +72,7 @@ streamable HTTP) as the tool boundary · Langfuse for tracing (Milestone 5).
 | Workflow 4 (Renewal): scheduled, event-driven, survives process death; the model recommends and extracts, code decides and writes | [`novaops/renewal.py`](novaops/renewal.py), ADR 0009, [`tests/test_renewal.py`](tests/test_renewal.py) |
 | Thin validated HTTP entry points over the SAME core functions; `/health` and `/ready` never call a model | [`novaops/api.py`](novaops/api.py), [`tests/test_packaging.py`](tests/test_packaging.py) |
 | Renewal worker is a separate entry point (event plane) from the API (request plane) | [`novaops/worker.py`](novaops/worker.py) |
-| One non-root image, three services, commit-SHA tags, dataset mounted read-only, no secrets in the repo | [`Dockerfile`](Dockerfile), [`compose.yaml`](compose.yaml) |
+| One non-root image, three services, commit-SHA tags, dataset mounted read-only, no secrets in the repo | [`Dockerfile`](Dockerfile), [`compose.yaml`](compose.yaml); run evidence [`runs/m9-compose.txt`](runs/m9-compose.txt) |
 | Checks for the above | [`tests/test_foundation.py`](tests/test_foundation.py), [`tests/test_agent_loop.py`](tests/test_agent_loop.py), [`tests/test_maya.py`](tests/test_maya.py), [`tests/test_webex.py`](tests/test_webex.py), [`tests/test_observability.py`](tests/test_observability.py), [`tests/test_harness.py`](tests/test_harness.py), [`tests/test_vendor.py`](tests/test_vendor.py), [`tests/test_renewal.py`](tests/test_renewal.py) |
 
 ## Measured: a judge and a check that disagree (Lesson 11)
@@ -98,7 +98,7 @@ tools, so it reports this turn as a miss, and we leave it visible rather than re
 | Lesson 11 — observability and evals (required) | ✅ | tracing bound to the graph; trace metadata; `golden_pass` / `expected_pass` scores; 3 Langfuse judges (ADR 0007) |
 | Lesson 12 — eval loop engineering | ✅ | the improvement log below: honest baseline first, one change per measured round, a gate the loop cannot cheat (`pytest` + `.claude/hooks/protect_tests.py`), a human accepted every change, before/after in `docs/OBSTACLES.md` |
 | Lesson 13 — guardrails | not part of this project (spec 13) | — |
-| Lesson 14 — packaging and deployment | 🔶 built and unit-tested; containers not yet run (Docker Desktop needs an IT-approved Windows feature on the build machine); LiteLLM not used | `novaops/api.py`, `novaops/worker.py`, `Dockerfile`, `compose.yaml`, `tests/test_packaging.py` |
+| Lesson 14 — packaging and deployment | ✅ Compose demo run on Docker Desktop; LiteLLM not used | `novaops/api.py`, `novaops/worker.py`, `Dockerfile`, `compose.yaml`, `tests/test_packaging.py`, [`runs/m9-compose.txt`](runs/m9-compose.txt) |
 
 ### Improvement log (golden S1/S2/S9, 21 turns)
 
@@ -124,7 +124,7 @@ From #30 the gate widened to the five sessions S1/S2/S9/S6/S8 (29 turns, max 28 
 | p–r | root cause: any two capitalised words were taken for a name (#35) + employee-id retrieval (ADR 0010) | 26.7 |
 | s–u | retrieve on the user's own question too (#37, ADR 0011) | 26.7; S9 5/5 every run |
 
-Final runs on the 33 submission traces: 29 → 29 → 31 → **32/33** (#37–#39). The judges then caught contradictory wording in the code-written Webex decision text, which our checks could not see (#39), and run E re-ran with the fix.
+Final runs on the 33 submission traces: 29 → 29 → 31 → **32/33** (#37–#39). The judges then caught contradictory wording in the code-written Webex decision text, which our checks could not see (#39), run E re-ran with the fix (32/33), and run F re-ran once more after the tracing change of ADR 0012 (32/33) — run F is the submitted run.
 
  in [`docs/adr/`](docs/adr/); problems hit along the way and how they were solved are in [`docs/OBSTACLES.md`](docs/OBSTACLES.md).
 

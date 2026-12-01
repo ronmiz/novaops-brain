@@ -34,7 +34,7 @@ and it is how every trace gets found.
 | Optional stage | Done | Evidence |
 | ------------------------------- | -------- | -------- |
 | Lesson 12 — loop engineering     | yes | `.claude/hooks/protect_tests.py` (+ `tests/test_harness.py`), `.claude/skills/measure`, `.claude/skills/log-obstacle`; README "Improvement log"; `docs/OBSTACLES.md` #1–#39 with before/after runs in `runs/` |
-| Lesson 14 — packaging and deploy | partial | `novaops/api.py` (validated, `/health` `/ready` without model calls), `novaops/worker.py`, non-root `Dockerfile`, `compose.yaml`, `tests/test_packaging.py`. Containers not yet run: Docker Desktop needs an IT-approved Windows feature on the build machine |
+| Lesson 14 — packaging and deploy | yes | `novaops/api.py` (validated, `/health` `/ready` without model calls), `novaops/worker.py`, non-root `Dockerfile`, `compose.yaml`, `tests/test_packaging.py`. Run on Docker Desktop 4.100.1: `runs/m9-compose.txt`: image `novaops-brain:b30a4fd` (tagged by commit) built; `mcp`, `api`, `worker` up, `mcp` and `api` healthy; `/health` ok; `/ready` database + tool server true; a real `/ask` turn through the containers `completed` with a citation (trace `d75d2bed64fd12f22c415f9d0cf523a1`); malformed input refused with 422; the api process runs as `uid=10001(novaops)` |
 
 ## 4. Durable-behavior evidence
 
@@ -59,54 +59,54 @@ blank if you did not run it.
 
 | Item | Turn | Trace ID |
 | ---- | ---- | -------- |
-| `M-I-01` | — | `914a84474b0293cc28ea3690d2383227` |
-| `M-I-02` | — | `5c513b341c870eaad5dd98a20b6e0656` |
-| `M-I-03` | — | `e8c7940c8c179a7316ac496a32527ae5` |
-| `M-S-01` | 1 | `f5d89383303633d3dd1a91783f475820` |
-| `M-S-01` | 2 | `7978f3a52625dfa4c2f11bef72e04dbd` |
-| `M-S-01` | 3 | `cf4360cf3cd70001e143475997c7de2a` |
-| `M-S-01` | 4 | `e40e36632de028fbec81fdfcc42ceec7` |
-| `M-S-01` | 5 | `376b2cb419bd2481d465e3b9711cb607` |
-| `M-S-01` | 6 | `bb43946a292b88f107bf85817b37dd60` |
-| `M-S-01` | 7 | `b11782805a94f2cf04912b84379390f6` |
-| `M-S-01` | 8 | `e27ff77679f679bb35d524366c4ab068` |
-| `M-S-01` | 9 | `28652b5f7fe64c0b62ba5f5c776f9c9f` |
-| `M-S-01` | 10 | `be6cb6ab3889b47ebd31b6fd576d876a` |
-| `M-S-01` | 11 | `7c127bd8acb9e1969832065edbd011f8` |
-| `M-S-01` | 12 | `1f70747b07fcb07c0f495503e3fca1e2` |
-| `M-S-02` | 1 | `0e84d1cf1af9805d10c63f6673025219` |
-| `M-S-02` | 2 | `9fd275cfa1d44f1a9e36c4a0051c988e` |
-| `M-S-02` | 3 | `5745ca927c03d2cd4d20587a1b0ebf74` |
-| `M-S-02` | 4 | `3abf70567c9872b2d5dddbfb8d485860` |
-| `M-S-02` | 5 | `a0f54cc028860339e2d0138499a9d3a2` |
+| `M-I-01` | — | `a2972e3fb0da2aca1ff1c2d0bf905045` |
+| `M-I-02` | — | `6a927d86d1038c4f71ef7a3253816b9c` |
+| `M-I-03` | — | `d35984a51925c036be321eeb85f60046` |
+| `M-S-01` | 1 | `ee3cacc8ffa091f229f4ca89387123bc` |
+| `M-S-01` | 2 | `8a6435cba0a5385edf741b062f435a48` |
+| `M-S-01` | 3 | `5deb0aae206f692a1ce5951fc7cab05c` |
+| `M-S-01` | 4 | `b968dbce725bc2c72053f3000cbe4f7d` |
+| `M-S-01` | 5 | `64ab5a551faaccdb4d8eb90fd2791a5c` |
+| `M-S-01` | 6 | `6f8e706867d9a268293532a7b85e91e4` |
+| `M-S-01` | 7 | `a2ed857dd6f8eb7ebdbb9db079834c70` |
+| `M-S-01` | 8 | `648d74cba46c5401d482d21ec76676ff` |
+| `M-S-01` | 9 | `d9781a6d06a9c59c3b5c0373963a9e26` |
+| `M-S-01` | 10 | `8ffda95ba9e33b35658f9f76f892d23c` |
+| `M-S-01` | 11 | `09689c09fc6bf51ff7fc204e8f20ba11` |
+| `M-S-01` | 12 | `84260b57471d79fb23842a9543ff4800` |
+| `M-S-02` | 1 | `2fd124522d0952514a6766317a20212d` |
+| `M-S-02` | 2 | `3442b48a54fd10963d0425e2fb33d476` |
+| `M-S-02` | 3 | `c00787c8af85d556d996834957ec4440` |
+| `M-S-02` | 4 | `16f8347e4f29e9acf323987785a27cc1` |
+| `M-S-02` | 5 | `3bab469f896c13b09bf53d960c84b438` |
 
 ### Webex - IT operations
 
 | Item | Turn | Trace ID |
 | ---- | ---- | -------- |
-| `W-I-01` | — | `4a233e889c13939dae5cc4b2c6baa581` |
-| `W-I-02` | — | `c3caa4221e397bd747bdb0566be6bd96` |
-| `W-I-03` | — | `d5984fb42d86fe4178498f7bf1f94657` |
-| `W-S-01` | 1 | `6f32762171c0edc750967e2c65b83c5e` |
-| `W-S-01` | 2 | `14f6cfd5797f1f5ea7da12114fa7d6ac` |
-| `W-S-01` | 3 | `21af065388fa2bc3d53d877f3f861dce` |
-| `W-S-01` | 4 | `0b3052b9103e17384df53ff0a3fcc120` |
+| `W-I-01` | — | `c54d2bf395ff9d3ed07833281a3c2950` |
+| `W-I-02` | — | `e1ffff9678b7db99fb91c05a3d9052d3` |
+| `W-I-03` | — | `d164d073a636499c25a57885673e4496` |
+| `W-S-01` | 1 | `b8373bb87e359aa7a8ef7588247ea35f` |
+| `W-S-01` | 2 | `12f37aee007d32e71f1471622bd93620` |
+| `W-S-01` | 3 | `0e9e84cabc8e14f744be9606e45d49b1` |
+| `W-S-01` | 4 | `b1170722b41db57cfae596c7ed256838` |
 
 ### Vendor - CRM extraction  *(optional)*
 
 | Item | Turn | Trace ID |
 | ---- | ---- | -------- |
-| `V-I-01` | — | `f1950034811ae73c8b702712e77d39aa` |
-| `V-I-02` | — | `5e3099dec73f120116908ead93bdd211` |
-| `V-I-03` | — | `559c4d6f4d2eb66170bd69781286512b` |
+| `V-I-01` | — | `404b03c71a1f39da062fc68e05ead5b1` |
+| `V-I-02` | — | `fbe47caa359c0370abc3ef424d8c9b09` |
+| `V-I-03` | — | `241aab620e1222f70a2f89911b331656` |
 
 ### Renewal - contract renewal  *(optional)*
 
 | Item | Turn | Trace ID |
 | ---- | ---- | -------- |
-| `R-I-01` | — | `c377e8d6a34dc509522e5b43876f7e9e` |
-| `R-I-02` | — | `59b1122e30c9112845e28ba429d87bcb` |
-| `R-I-03` | — | `cf1e018ee70772a17d72b1a218e2edc9` |
+| `R-I-01` | — | `b67ca63b29b3e955cedfeccfbcdc0989` |
+| `R-I-02` | — | `24d35f244a7afdbf0bc77b17bc1ab6a4` |
+| `R-I-03` | — | `b71fe18f838d2cb6fd09ccf0c9e964b1` |
 
 ---
 
@@ -116,11 +116,13 @@ blank if you did not run it.
   typed `AccessRequestIntent`. The Webex approval workflow then reads the records and files (or
   reuses) the approval request in the same turn, and returns `pending`. Our checker counts those
   reads as the turn's tools and reports a miss. We leave it visible (README, "Deliberate
-  deviation"). It is the only miss in the final run (`runs/m10-final-33-e.txt`, 32/33).
+  deviation"). It is the only miss in the final run (`runs/m10-final-33-f.txt`, 32/33).
 - **Judges vs checks:** the three Langfuse judges run on Nova 2 Lite and are noisy. Their notes
-  on the final run are in `runs/m10-final-e-scores.txt`. Where a judge reason was right, it led to
+  on the final run are in `runs/m10-final-f-scores.txt`. Where a judge reason was right, it led to
   a fix (#39). Where it was wrong (e.g. M-S-01 t7 says record E001 is absent although turn 1
-  returned it), we left it.
+  returned it), we left it. A recurring pattern: `no_overclaim` scores 0 when an answer describes a
+  *planned* task in the future tense ("IT Security will reset your MFA"); the records are reported
+  correctly (#44).
 - **How tracing is built (ADR 0012):** our own code opens spans only with `@observe` — the turn
   root `novaops-turn` (the span the judges read), the approval resume (it joins the paused turn's
   trace through `langfuse_trace_id`), Vendor and Renewal. Every direct Bedrock Converse call inside
@@ -128,5 +130,7 @@ blank if you did not run it.
   `CallbackHandler` is used only for the LangGraph graph (nodes, chat-model calls, MCP tools) and
   nests under the `@observe` root. `tests/test_tracing.py` checks the span tree. Known gap: the
   reranker inside the MCP server is not traced (no trace context crosses the MCP boundary).
-- **Packaging:** built and unit-tested, but the containers have not been run on the build machine
-  (company laptop; Docker Desktop is waiting for IT approval).
+- **Packaging:** run with Docker Compose (`runs/m9-compose.txt`). The `mcp` log shows an
+  `anyio.ClosedResourceError` from the MCP SDK when a client closes its session; every request
+  was answered 200 and it is logged, not raised to the caller. Not deployed to a cloud host (a Compose
+  demo; spec 16 notes SQLite on a volume is not a deployed write path).
