@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NovaOps Company Brain — Solution</title>
+<style>
+  @page diagram { size: A4 landscape; margin: 9mm 10mm; }
+  @page text { size: A4 portrait; margin: 11mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Inter, "DejaVu Sans", Arial, sans-serif; color: #1b1f2a; margin: 0; }
+  .p1 { page: diagram; }
+  .p2 { page: text; page-break-before: always; }
+  h1 { font-size: 17px; margin: 0 0 2px; letter-spacing: -0.2px; }
+  .sub { font-size: 10px; color: #5b6275; margin-bottom: 6px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: Inter, "DejaVu Sans", Arial, sans-serif; }
+  .p2 h1 { font-size: 16px; }
+  h2 { font-size: 11.5px; margin: 9px 0 4px; color: #3b2f8f; text-transform: uppercase; letter-spacing: .5px; }
+  p, li { font-size: 9.6px; line-height: 1.42; margin: 0 0 3px; }
+  ul { margin: 0; padding-left: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.1px; line-height: 1.35; }
+  th { text-align: left; background: #efecfb; color: #2d2470; padding: 3px 5px; border-bottom: 1px solid #cfc8f2; }
+  td { padding: 3px 5px; border-bottom: 1px solid #e6e8ef; vertical-align: top; }
+  td:first-child { font-weight: 600; width: 22%; }
+  td:last-child { color: #5b6275; width: 16%; font-size: 8.6px; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.4px; background: #f2f3f7; padding: 0 2px; border-radius: 2px; }
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0 2px; }
+  .m { flex: 1; min-width: 0; border: 1px solid #dcd7f5; border-radius: 6px; padding: 4px 6px; background: #faf9ff; }
+  .m b { display: block; font-size: 14px; color: #3b2f8f; }
+  .m span { font-size: 8.6px; color: #5b6275; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PAGE 1 — ARCHITECTURE ============================ -->
+<section class="p1">
+<h1>NovaOps Company Brain — Architecture</h1>
+<div class="sub">One governed agent (Maya HR scope · Webex IT scope) + two standalone workflows (Vendor, Renewal) · Amazon Bedrock · MCP · OpenSearch · SQLite · Langfuse · Docker Compose — github.com/ronmiz/novaops-brain</div>
+
+<svg viewBox="0 0 1400 850" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a4f63"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b4234a"/>
+    </marker>
+    <style>
+      .zone { fill: #f7f8fb; stroke: #c9cedb; stroke-width: 1.3; }
+      .zt { font-size: 15px; font-weight: 700; fill: #2b3040; }
+      .zs { font-size: 11px; fill: #6a7083; }
+      .box { fill: #fff; stroke: #8f96ab; stroke-width: 1.2; }
+      .agent { fill: #f1eefe; stroke: #7c5cff; }
+      .gate { fill: #fff2f4; stroke: #c43a5c; }
+      .data { fill: #eef7f4; stroke: #2e8b6e; }
+      .obs  { fill: #fff8e8; stroke: #c98a10; }
+      .aws  { fill: #fff4ea; stroke: #e07a1f; }
+      .bt { font-size: 13px; font-weight: 650; fill: #1b1f2a; }
+      .bs { font-size: 11px; fill: #4b5165; }
+      .ln  { stroke: #4a4f63; stroke-width: 1.5; fill: none; marker-end: url(#a); }
+      .lng { stroke: #b4234a; stroke-width: 1.6; fill: none; marker-end: url(#ag); }
+      .lb  { font-size: 10.5px; fill: #4a4f63; }
+      .lbg { font-size: 10.5px; fill: #b4234a; font-weight: 600; }
+    </style>
+  </defs>
+
+  <!-- ================= Entry points (x 10–230) ================= -->
+  <rect class="zone" x="10" y="10" width="220" height="560" rx="12"/>
+  <text class="zt" x="24" y="36">Entry points</text>
+  <text class="zs" x="24" y="52">caller id + group = app inputs</text>
+
+  <rect class="box" x="24" y="64" width="192" height="62" rx="8"/>
+  <text class="bt" x="36" y="85">Employee / HR / IT</text>
+  <text class="bs" x="36" y="102">E010 Rachel · E001 Maya</text>
+  <text class="bs" x="36" y="116">E004 Sara (HR) · CLI or HTTP</text>
+
+  <rect class="box" x="24" y="140" width="192" height="76" rx="8"/>
+  <text class="bt" x="36" y="161">run.ask()</text>
+  <text class="bs" x="36" y="178">single entry into the agent</text>
+  <text class="bs" x="36" y="192">CLI · FastAPI POST /ask</text>
+  <text class="bs" x="36" y="206">evals (golden / submission)</text>
+
+  <rect class="box gate" x="24" y="230" width="192" height="84" rx="8"/>
+  <text class="bt" x="36" y="251">novaops.approve</text>
+  <text class="bs" x="36" y="268">human approver (E006)</text>
+  <text class="bs" x="36" y="282">records the decision row,</text>
+  <text class="bs" x="36" y="296">then resumes the pause</text>
+
+  <rect class="box" x="24" y="328" width="192" height="76" rx="8"/>
+  <text class="bt" x="36" y="349">FastAPI (Lesson 14)</text>
+  <text class="bs" x="36" y="366">/ask → run.ask()</text>
+  <text class="bs" x="36" y="380">/vendor/extract → vendor</text>
+  <text class="bs" x="36" y="394">/health · /ready: no model</text>
+
+  <rect class="box" x="24" y="418" width="192" height="62" rx="8"/>
+  <text class="bt" x="36" y="439">Scheduler / worker</text>
+  <text class="bs" x="36" y="456">clock → renewal schedule</text>
+  <text class="bs" x="36" y="470">python -m novaops.worker</text>
+
+  <rect class="box" x="24" y="494" width="192" height="62" rx="8"/>
+  <text class="bt" x="36" y="515">CLI</text>
+  <text class="bs" x="36" y="532">novaops.vendor → vendor</text>
+  <text class="bs" x="36" y="546">novaops.renewal → renewal</text>
+
+  <!-- ================= Agent (x 250–750) ================= -->
+  <rect class="zone" x="250" y="10" width="500" height="330" rx="12"/>
+  <text class="zt" x="264" y="36">Agent — LangGraph (novaops/agent)</text>
+  <text class="zs" x="264" y="52">the model proposes · application code verifies and decides</text>
+
+  <rect class="box agent" x="264" y="66" width="100" height="54" rx="8"/>
+  <text class="bt" x="276" y="88">distil</text>
+  <text class="bs" x="276" y="106">long sessions</text>
+  <rect class="box agent" x="380" y="66" width="104" height="54" rx="8"/>
+  <text class="bt" x="392" y="88">classify</text>
+  <text class="bs" x="392" y="106">+ code verifies</text>
+  <rect class="box agent" x="500" y="66" width="100" height="54" rx="8"/>
+  <text class="bt" x="512" y="88">scope</text>
+  <text class="bs" x="512" y="106">tool loadout</text>
+  <rect class="box agent" x="616" y="66" width="120" height="54" rx="8"/>
+  <text class="bt" x="628" y="88">answer</text>
+  <text class="bs" x="628" y="106">Nova 2 Lite</text>
+  <path class="ln" d="M364,93 H380"/>
+  <path class="ln" d="M484,93 H500"/>
+  <path class="ln" d="M600,93 H616"/>
+
+  <rect class="box agent" x="616" y="148" width="120" height="56" rx="8"/>
+  <text class="bt" x="628" y="170">tools</text>
+  <text class="bs" x="628" y="188">read-only</text>
+  <path class="ln" d="M660,120 V148"/>
+  <path class="ln" d="M692,148 V120"/>
+
+  <rect class="box agent" x="264" y="148" width="336" height="80" rx="8"/>
+  <text class="bt" x="276" y="170">route — after each answer, in code</text>
+  <text class="bs" x="276" y="188">rearm: missing lookup · invented citation</text>
+  <text class="bs" x="276" y="203">recite: evidence returned, answer uncited</text>
+  <text class="bs" x="276" y="218">checklist (typed) · handoff to Webex</text>
+  <path class="ln" d="M616,112 H608 V160 H600"/>
+
+  <rect class="box" x="330" y="244" width="406" height="84" rx="8"/>
+  <text class="bt" x="342" y="265">Guards &amp; contracts (policy.py · contracts.py)</text>
+  <text class="bs" x="342" y="282">• write &amp; app tools never shown to the model</text>
+  <text class="bs" x="342" y="296">• caller_id + user question injected by code</text>
+  <text class="bs" x="342" y="310">• invented employee ids refused · citations checked</text>
+  <text class="bs" x="342" y="324">• typed contracts — never “access granted”</text>
+
+  <!-- employee -> run.ask -->
+  <path class="ln" d="M120,126 V140"/>
+  <!-- FastAPI /ask -> run.ask (left lane) -->
+  <path class="ln" d="M24,352 H16 V200 H24"/>
+  <!-- run.ask -> distil -->
+  <path class="ln" d="M216,178 H240 V93 H264"/>
+
+  <!-- ================= Approval workflow (x 250–750) ================= -->
+  <rect class="zone" x="250" y="356" width="500" height="214" rx="12" style="stroke:#c43a5c"/>
+  <text class="zt" x="264" y="381">Webex approval workflow (approval.py) — no model</text>
+
+  <rect class="box gate" x="262" y="398" width="112" height="84" rx="8"/>
+  <text class="bt" x="272" y="419">gather</text>
+  <text class="bs" x="272" y="436">reads the records</text>
+  <text class="bs" x="272" y="450">reuses T001,</text>
+  <text class="bs" x="272" y="464">AR001, AP001</text>
+  <rect class="box gate" x="386" y="398" width="112" height="84" rx="8"/>
+  <text class="bt" x="396" y="419">wait (pause)</text>
+  <text class="bs" x="396" y="436">interrupt() on a</text>
+  <text class="bs" x="396" y="450">SQLite checkpoint,</text>
+  <text class="bs" x="396" y="464">survives restart</text>
+  <rect class="box gate" x="510" y="398" width="112" height="84" rx="8"/>
+  <text class="bt" x="520" y="419">release</text>
+  <text class="bs" x="520" y="436">write gate: only</text>
+  <text class="bs" x="520" y="450">vs approval ROW,</text>
+  <text class="bs" x="520" y="464">idempotent write</text>
+  <rect class="box gate" x="634" y="398" width="102" height="84" rx="8"/>
+  <text class="bt" x="644" y="419">decide</text>
+  <text class="bs" x="644" y="436">AccessDecision,</text>
+  <text class="bs" x="644" y="450">pending, blocked</text>
+  <text class="bs" x="644" y="464">or completed</text>
+  <path class="lng" d="M374,440 H386"/>
+  <path class="lng" d="M498,440 H510"/>
+  <path class="lng" d="M622,440 H634"/>
+
+  <!-- handoff: route -> gather -->
+  <path class="lng" d="M300,228 V398"/>
+  <text class="lbg" x="308" y="350">handoff: AccessRequestIntent (Maya never files)</text>
+
+  <!-- resume: approver -> wait -->
+  <path class="lng" d="M216,272 H238 V540 H442 V482"/>
+  <text class="lbg" x="262" y="532">resume after approval</text>
+  <text class="lbg" x="262" y="556">(same trace)</text>
+
+  <!-- ================= MCP server (x 770–1020) ================= -->
+  <rect class="zone" x="770" y="10" width="250" height="560" rx="12"/>
+  <text class="zt" x="784" y="36">MCP tool server</text>
+  <text class="zs" x="784" y="52">FastMCP · streamable HTTP :9880</text>
+
+  <rect class="box" x="784" y="64" width="222" height="130" rx="8"/>
+  <text class="bt" x="796" y="86">Read tools</text>
+  <text class="bs" x="796" y="104">search_documents · get_policy</text>
+  <text class="bs" x="796" y="119">get_employee · onboarding tasks</text>
+  <text class="bs" x="796" y="134">check_software_subscription</text>
+  <text class="bs" x="796" y="149">tickets · access requests</text>
+  <text class="bs" x="796" y="164">assets · team seat view</text>
+  <text class="bs" x="796" y="179">(seat assignments not recorded)</text>
+
+  <rect class="box gate" x="784" y="210" width="222" height="112" rx="8"/>
+  <text class="bt" x="796" y="232">Write tool (gated)</text>
+  <text class="bs" x="796" y="249">create_access_request — refused</text>
+  <text class="bs" x="796" y="263">without an approved row</text>
+  <text class="bt" x="796" y="288">App tools</text>
+  <text class="bs" x="796" y="305">request_approval · get_approval</text>
+
+  <rect class="box data" x="784" y="338" width="222" height="218" rx="8"/>
+  <text class="bt" x="796" y="360">Retrieval (search_documents)</text>
+  <text class="bs" x="796" y="380">1  audience pre-filter IN k-NN</text>
+  <text class="bs" x="796" y="395">    (manager_playbook fail-closed)</text>
+  <text class="bs" x="796" y="413">2  k-NN on query + user question</text>
+  <text class="bs" x="796" y="431">3  + person's docs by employee id</text>
+  <text class="bs" x="796" y="449">4  Nova rerank</text>
+  <text class="bs" x="796" y="467">5  cut ≥0.5 · ≤8 · ≤2 per doc</text>
+  <text class="bs" x="796" y="491">hits carry a cite and doc_date</text>
+  <text class="bs" x="796" y="509">(novaops/rag/retrieval.py)</text>
+
+  <!-- tools -> read tools -->
+  <path class="ln" d="M736,176 H784"/>
+  <text class="lb" x="744" y="170">MCP</text>
+  <!-- decide -> gated tools -->
+  <path class="lng" d="M566,482 V506 H758 V266 H784"/>
+  <text class="lbg" x="574" y="522">tool calls via MCP</text>
+  <text class="lbg" x="574" y="535">(gather · wait · release)</text>
+
+  <!-- ================= Data & models (x 1040–1390) ================= -->
+  <rect class="zone" x="1040" y="10" width="350" height="560" rx="12"/>
+  <text class="zt" x="1054" y="36">Data &amp; models</text>
+
+  <rect class="box data" x="1054" y="64" width="322" height="112" rx="8"/>
+  <text class="bt" x="1066" y="86">SQLite operational DB</text>
+  <text class="bs" x="1066" y="104">employees · subscriptions · tickets</text>
+  <text class="bs" x="1066" y="119">access requests · approvals · onboarding</text>
+  <text class="bs" x="1066" y="134">renewal runs · outbox · audit_log</text>
+  <text class="bs" x="1066" y="149">(every write audited)</text>
+  <text class="bs" x="1066" y="164">+ LangGraph checkpoints.db</text>
+
+  <rect class="box data" x="1054" y="192" width="322" height="96" rx="8"/>
+  <text class="bt" x="1066" y="214">OpenSearch Serverless</text>
+  <text class="bs" x="1066" y="232">index novaops-brain-kb · 470 chunks</text>
+  <text class="bs" x="1066" y="247">102 docs · 7 collections</text>
+  <text class="bs" x="1066" y="262">audience · collection · doc_date</text>
+  <text class="bs" x="1066" y="277">people = employee ids</text>
+
+  <rect class="box aws" x="1054" y="304" width="322" height="104" rx="8"/>
+  <text class="bt" x="1066" y="326">Amazon Bedrock (llm.py)</text>
+  <text class="bs" x="1066" y="344">Nova 2 Lite — answers, planner, rerank,</text>
+  <text class="bs" x="1066" y="359">vendor / renewal extraction</text>
+  <text class="bs" x="1066" y="374">Titan V2 embeddings</text>
+  <text class="bs" x="1066" y="389">one seam for every model call</text>
+
+  <rect class="box obs" x="1054" y="424" width="322" height="132" rx="8"/>
+  <text class="bt" x="1066" y="446">Langfuse (EU)</text>
+  <text class="bs" x="1066" y="464">one trace per turn · session = thread</text>
+  <text class="bs" x="1066" y="479">@observe + LangChain callback</text>
+  <text class="bs" x="1066" y="494">Converse calls = generations (tokens)</text>
+  <text class="bs" x="1066" y="509">scores: golden_pass / expected_pass</text>
+  <text class="bs" x="1066" y="524">3 LLM judges on novaops-turn</text>
+
+  <!-- read tools -> SQLite -->
+  <path class="ln" d="M1006,110 H1054"/>
+  <!-- gated tools -> SQLite -->
+  <path class="ln" d="M1006,266 H1024 V150 H1054"/>
+  <!-- retrieval -> OpenSearch -->
+  <path class="ln" d="M1006,352 H1032 V250 H1054"/>
+  <!-- retrieval -> Bedrock -->
+  <path class="ln" d="M1006,380 H1054"/>
+  
+
+  <!-- ================= Standalone workflows ================= -->
+  <rect class="zone" x="10" y="590" width="740" height="176" rx="12"/>
+  <text class="zt" x="24" y="616">Standalone workflows</text>
+  <text class="zs" x="592" y="616">(no agent, no conversation)</text>
+
+  <rect class="box" x="24" y="630" width="352" height="124" rx="8"/>
+  <text class="bt" x="36" y="652">Vendor CRM extraction (vendor.py)</text>
+  <text class="bs" x="36" y="670">document → ONE Converse call, forced tool</text>
+  <text class="bs" x="36" y="685">→ code normalizes dates / cost / enums</text>
+  <text class="bs" x="36" y="700">→ code computes missing_required_fields</text>
+  <text class="bs" x="36" y="715">→ JSON Schema validation (invalid = error)</text>
+  <text class="bs" x="36" y="730">V-I-01/02/03 → 0 / 1 / 2 missing fields</text>
+  <text class="bs" x="36" y="745">entry: CLI · POST /vendor/extract</text>
+
+  <rect class="box" x="388" y="630" width="348" height="124" rx="8"/>
+  <text class="bt" x="400" y="652">SaaS renewal (renewal.py)</text>
+  <text class="bs" x="400" y="670">persisted state machine: internal decision →</text>
+  <text class="bs" x="400" y="685">clearances → provider reply → confirmed →</text>
+  <text class="bs" x="400" y="700">applied | needs_human</text>
+  <text class="bs" x="400" y="715">events keyed by event_id (replay = no-op)</text>
+  <text class="bs" x="400" y="730">model recommends &amp; extracts; code matches</text>
+  <text class="bs" x="400" y="745">entry: worker (scheduled) · CLI</text>
+
+  <!-- ================= Deployment ================= -->
+  <rect class="zone" x="770" y="590" width="620" height="176" rx="12"/>
+  <text class="zt" x="784" y="616">Deployment — Docker Compose (one non-root image, tag = git SHA)</text>
+  <rect class="box" x="784" y="630" width="190" height="62" rx="8"/>
+  <text class="bt" x="796" y="652">mcp</text>
+  <text class="bs" x="796" y="670">server/server.py · :9880</text>
+  <text class="bs" x="796" y="684">healthcheck: port open</text>
+  <rect class="box" x="986" y="630" width="190" height="62" rx="8"/>
+  <text class="bt" x="998" y="652">api</text>
+  <text class="bs" x="998" y="670">uvicorn :8000</text>
+  <text class="bs" x="998" y="684">/health · /ready</text>
+  <rect class="box" x="1188" y="630" width="188" height="62" rx="8"/>
+  <text class="bt" x="1200" y="652">worker</text>
+  <text class="bs" x="1200" y="670">renewal schedule</text>
+  <text class="bs" x="1200" y="684">(event plane)</text>
+  <text class="bs" x="784" y="714">dataset mounted read-only · secrets from env_file, never in the image or repo</text>
+  <text class="bs" x="784" y="730">state on a named volume (SQLite) · uid 10001 · evidence: runs/m9-compose.txt</text>
+  <text class="bs" x="784" y="746">measured: final run 32/33 · golden 26.7/29 (max 28) · 155 tests · ADR 0001–0012</text>
+
+  <!-- entry-point connectors drawn last, above the zones -->
+  <!-- FastAPI /vendor/extract and CLI -> Vendor (lane x222) -->
+  <path class="ln" d="M216,380 H222 V604 H200 V630"/>
+  <!-- worker schedule and CLI -> Renewal (lane x228) -->
+  <path class="ln" d="M216,456 H228 V598 H560 V630"/>
+  <!-- CLI joins both lanes -->
+  <path d="M216,532 H228" stroke="#4a4f63" stroke-width="1.5" fill="none"/>
+  <circle cx="222" cy="532" r="2.4" fill="#4a4f63"/>
+  <circle cx="228" cy="532" r="2.4" fill="#4a4f63"/>
+  <text class="lb" x="236" y="612">schedule · CLI → renewal</text>
+  <!-- ================= Legend ================= -->
+  <rect x="10" y="780" width="1380" height="60" rx="10" fill="#fff" stroke="#e1e4ec"/>
+  <rect class="box agent" x="26" y="796" width="18" height="13" rx="3"/><text class="bs" x="52" y="807">model step (Nova) in the graph</text>
+  <rect class="box gate" x="270" y="796" width="18" height="13" rx="3"/><text class="bs" x="296" y="807">write path — released only against a recorded human approval</text>
+  <rect class="box data" x="680" y="796" width="18" height="13" rx="3"/><text class="bs" x="706" y="807">data · permission filter at retrieval</text>
+  <rect class="box obs" x="960" y="796" width="18" height="13" rx="3"/><text class="bs" x="986" y="807">observability</text>
+  <rect class="box aws" x="1120" y="796" width="18" height="13" rx="3"/><text class="bs" x="1146" y="807">AWS Bedrock</text>
+  <text class="bs" x="26" y="829">Every run ends in exactly one status: completed · blocked · pending · needs_human · failed — and the answer text agrees with it.</text>
+</svg>
+</section>
+
+<!-- ============================ PAGE 2 — SOLUTION & CHOICES ============================ -->
+<section class="p2">
+<h1>NovaOps Company Brain — Solution &amp; Design Choices</h1>
+<div class="sub">Ron Mizrachi · AI Engineer course final project · repo github.com/ronmiz/novaops-brain · traces: Langfuse EU, “My Project” · details in README, docs/adr/0001–0012, docs/OBSTACLES.md</div>
+
+<h2>The solution in one paragraph</h2>
+<p>One LangGraph agent serves two scopes on the same data: <b>Maya</b> (HR / onboarding — read-only, cited answers, a validated onboarding checklist) and <b>Webex</b> (IT — diagnoses an access request and hands it to an approval workflow that pauses for a human and writes only against a recorded approval). Two further workflows run without the agent: <b>Vendor</b> (document → schema-valid CRM record) and <b>Renewal</b> (a clock- and event-driven, persisted state machine). The guiding rule: <b>the model proposes; application code verifies, decides and records.</b></p>
+
+<h2>Key choices and why</h2>
+<table>
+<tr><th>Choice</th><th>Why</th><th>Where</th></tr>
+<tr><td>Permission filter inside the k-NN query</td><td>A restricted chunk must never reach the model — refusing after retrieval would already be a leak. Manager = someone's <code>manager_id</code> is the caller; <code>manager_playbook</code> fails closed.</td><td>retrieval.py · ADR 0002</td></tr>
+<tr><td>Scope decides the visible tools</td><td>Code picks a per-intent loadout; write and app tools are never in the model's schema; <code>caller_id</code> and the user's question are injected by code, so the model cannot impersonate another caller.</td><td>policy.py · ADR 0004</td></tr>
+<tr><td>Write gate against a record</td><td><code>action_confirmed</code> from a model can be talked into “yes”. Writes are released only by the approval ROW read back from SQLite; the resume payload is ignored; writes are idempotent by natural key and audited.</td><td>write_gate.py, approval.py · ADR 0006</td></tr>
+<tr><td>Durable human-in-the-loop</td><td><code>interrupt()</code> on its own thread with a SQLite checkpointer: the pause survives a restart, and approve-from-a-new-process resumes into the same trace.</td><td>approval.py, approve.py</td></tr>
+<tr><td>Code verifies the model</td><td>The planner's request type is checked (a recall needs a verbatim quote; a filing needs a filing verb); answers are routed back (rearm / recite) when citations are missing or invented.</td><td>graph.route, policy.verify_request_type</td></tr>
+<tr><td>Typed contracts</td><td><code>AccessDecision</code> keeps facts / actions / next steps apart and can never say “granted”; the checklist cites every item against tool evidence.</td><td>contracts.py · ADR 0005</td></tr>
+<tr><td>Retrieval tuned by measurement</td><td>Chunking and the cut (≥0.5, ≤8, ≤2/doc) chosen on recall; a person's documents found by <b>employee id</b> tagged at ingest (two Mayas, one E001); k-NN also on the user's own question so a paraphrase cannot drop half of it.</td><td>ADR 0003 · 0010 · 0011</td></tr>
+<tr><td>Named memory for long sessions</td><td>Distilled into named fields (user rules, closed topics…) rather than a summary, so a turn-1 constraint still binds on turn 9.</td><td>memory.py · ADR 0005</td></tr>
+<tr><td>Vendor and Renewal outside the agent</td><td>They are a backend endpoint and a scheduled process, not conversations: one forced-tool call + code-computed missing fields + JSON Schema; a state machine where the model recommends and extracts but code matches and writes.</td><td>ADR 0008 · 0009</td></tr>
+<tr><td>Observability is the submission channel</td><td>One trace per turn (<code>@observe</code> root + LangChain callback for the graph); every Converse call is a generation with tokens; deterministic scores first, then 3 LLM judges for what code cannot check.</td><td>ADR 0007 · 0012</td></tr>
+<tr><td>Thin, validated packaging</td><td>FastAPI rejects bad input before any workflow; <code>/health</code> and <code>/ready</code> never call a model; one non-root image, three services, SHA tags, no secrets in image or repo.</td><td>api.py, Dockerfile, compose.yaml</td></tr>
+</table>
+
+<h2>Evidence</h2>
+<div class="metrics">
+  <div class="m"><b>32 / 33</b><span>final submission run (miss = documented deviation)</span></div>
+  <div class="m"><b>24.3 → 26.7</b><span>golden 29-turn gate, mean of 3 runs (max 28)</span></div>
+  <div class="m"><b>155</b><span>tests, no AWS needed; a hook blocks weakening them</span></div>
+  <div class="m"><b>45</b><span>obstacles logged with cause, fix and evidence</span></div>
+</div>
+
+<h2>How it was built and what is left</h2>
+<ul>
+<li><b>Spec-driven, measured loop:</b> baseline first, one change per round, every change measured as the mean of 3 runs because Nova varies by ~±1 turn; regressions were kept in the log (e.g. #34, a wrong hypothesis, found and reverted by #35).</li>
+<li><b>Deliberate deviation:</b> S2 t10 (“go ahead and file”) — the Webex workflow's reads are counted as the turn's tools, so our checker reports it; left visible rather than redefining the check.</li>
+<li><b>Known limits:</b> the reranker inside the MCP server is not traced (no trace context crosses MCP); single-node SQLite fits a demo, not a deployed write path; Nova-as-judge is noisy on single turns.</li>
+</ul>
+</section>
+</body>
+</html>

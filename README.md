@@ -4,6 +4,8 @@ Final project of the AI Engineer course: an internal assistant over NovaOps' doc
 operational database and governed actions. Built milestone by milestone against
 `PROJECT-DESCRIPTION.md`.
 
+**Solution document (2 pages: architecture diagram + solution and design choices):** [`docs/solution/NovaOps-Solution.pdf`](docs/solution/NovaOps-Solution.pdf)
+
 | Milestone | Status |
 |---|---|
 | 1 · Foundation — corpus indexed, database loaded, MCP server, one model seam | ✅ built |

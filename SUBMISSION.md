@@ -10,7 +10,7 @@ and it is how every trace gets found.
 | | |
 | ------------------- | ------------------------------------------------ |
 | **Repository URL**  | `https://github.com/ronmiz/novaops-brain` |
-| **Access**          | public |
+| **Access**          | public, and the instructor (GitHub `yaarams`) invited as a collaborator on 2026-12-01 |
 | **Commit reviewed** | `a646e5c30101ac9ff431a54921563fc43900ba40` |
 
 ## 2. Langfuse
@@ -19,8 +19,9 @@ and it is how every trace gets found.
 | ------------------ | --------------------------------------------- |
 | **Host region**    | `cloud.langfuse.com` EU |
 | **Project name**   | My Project (organization: Ron's Organization) |
-| **Instructor role**| Member *(required — traces are read through the API)* |
-| **Invitation accepted** | yes / no |
+| **Instructor role**| **Admin**, invited 2026-12-01 by email. Project-level roles are "N/A on plan" on the Hobby plan, so Admin is granted at organization level; the organization contains only this project, so the access equals project Admin |
+| **Invitation accepted** | pending (sent 2026-12-01) |
+| **Review API key** | dedicated project key `instructor-review`, **Viewer** permissions, 90-day expiry; public key, secret key and `LANGFUSE_BASE_URL=https://cloud.langfuse.com` delivered privately on 2026-12-01 (never committed) |
 
 ## 3. Scope completed
 
@@ -112,6 +113,8 @@ blank if you did not run it.
 
 ## 6. Anything I should know
 
+- **Solution document:** [`docs/solution/NovaOps-Solution.pdf`](docs/solution/NovaOps-Solution.pdf) — page 1 architecture diagram, page 2 the solution and the design choices (source: `docs/solution/solution.html`).
+
 - **Deliberate deviation, `M-S-01` t10** ("go ahead and file"): Maya calls no tool and emits the
   typed `AccessRequestIntent`. The Webex approval workflow then reads the records and files (or
   reuses) the approval request in the same turn, and returns `pending`. Our checker counts those
@@ -134,3 +137,6 @@ blank if you did not run it.
   `anyio.ClosedResourceError` from the MCP SDK when a client closes its session; every request
   was answered 200 and it is logged, not raised to the caller. Not deployed to a cloud host (a Compose
   demo; spec 16 notes SQLite on a volume is not a deployed write path).
+- **Credential boundary not done:** in `compose.yaml` the `api` and `worker` containers receive the
+  AWS model credentials through `env_file`. Spec 16's LiteLLM gateway (one `novaops-approved` alias,
+  application containers holding only a gateway key) would remove them; it was not built.
