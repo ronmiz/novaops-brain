@@ -11,7 +11,7 @@ and it is how every trace gets found.
 | ------------------- | ------------------------------------------------ |
 | **Repository URL**  | `https://github.com/ronmiz/novaops-brain` |
 | **Access**          | public, and the instructor (GitHub `yaarams`) invited as a collaborator on 2026-12-01 |
-| **Commit reviewed** | `a646e5c30101ac9ff431a54921563fc43900ba40` |
+| **Commit reviewed** | `4ef74c7fab47afa5c1d4e7dd0d3f96f59c93c56e` |
 
 ## 2. Langfuse
 
